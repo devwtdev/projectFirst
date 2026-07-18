@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct Vendor Platform | SAGE University Project</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="logo-area">
+            <h1>DIRECT VENDOR</h1>
+            <p class="tagline">Eliminating intermediaries for peer-to-peer business collaboration</p>
+        </div>
+        <div class="project-meta">
+            <span></span>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="workflow-tabs">
+            <div class="tab active" onclick="switchView('selection')">1. Vendor Selection</div>
+            <div class="tab" onclick="switchView('contracts')">2. Contract Terms</div>
+            <div class="tab" onclick="switchView('communication')">3. Communications</div>
+            <div class="tab" onclick="switchView('qa')">4. Quality Assurance</div>
+            <div class="tab" onclick="switchView('payment')">5. Payment Terms</div>
+        </section>
+
+        <div class="card panel-content" id="panel-selection">
+            <h2>Vendor Vetting & Selection</h2>
+            <p class="description">Review selection criteria to pick the ideal contractor without third-party brokers.</p>
+            <form id="vendorForm">
+                <label>Vendor Business Name</label>
+                <input type="text" id="vName" placeholder="e.g., Apex Tech Solutions" required>
+                
+                <label>Technical Expertise / Domain</label>
+                <input type="text" id="vSkills" placeholder="e.g., Web Development, UI/UX" required>
+                
+                <button type="submit" class="btn">Process Selection</button>
+            </form>
+            <div id="selectionStatus" class="alert hidden"></div>
+        </div>
+
+        <div class="card panel-content hidden" id="panel-contracts">
+            <h2>Contract Terms Setup</h2>
+            <p class="description">Formalize timeline milestones, fixed pricing arrangements, and technical deliverables directly.</p>
+            <div class="form-group">
+                <label>Project Scope Deliverables</label>
+                <textarea placeholder="Outline codebase features, asset deliveries..."></textarea>
+                <label>Agreed Contract Budget ($)</label>
+                <input type="number" placeholder="Enter total contract valuation">
+                <button class="btn" onclick="alert('Contract updated and dispatched to vendor secure channel.')">Freeze Contract Parameters</button>
+            </div>
+        </div>
+
+        <div class="card panel-content hidden" id="panel-communication">
+            <h2>Direct Communications Channel</h2>
+            <p class="description">Instant, transparent update exchange room bypassing middleman support platforms.</p>
+            <div class="chat-box" id="chatBox">
+                <p class="msg system">[System]: Peer network channel initialized safely.</p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="chatInput" placeholder="Type milestone status update..." style="flex:1;">
+                <button class="btn" onclick="sendChat()">Send Msg</button>
+            </div>
+        </div>
+
+        <div class="card panel-content hidden" id="panel-qa">
+            <h2>Quality Assurance Lifecycle Loop</h2>
+            <p class="description">Verify operational criteria validation guidelines before clearing funds updates.</p>
+            <div class="qa-checklist">
+                <label><input type="checkbox"> Code Review & Architecture Validation passed</label><br><br>
+                <label><input type="checkbox"> Functional Test Coverage exceeds 85%</label><br><br>
+                <label><input type="checkbox"> System Integration Milestones completely verified</label>
+            </div>
+        </div>
+
+        <div class="card panel-content hidden" id="panel-payment">
+            <h2>Direct Payment Settlement Clearing</h2>
+            <p class="description">Guarantees that full payment goes straight to the vendor without platform commission cuts.</p>
+            <div class="financial-widget">
+                <h3>Escrow Account: Active Contract</h3>
+                <div class="amount-card">5,000</div>
+                <button class="btn btn-success" onclick="processDirectPayout()">Release 100% Payout Instantly</button>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 Direct Vendor Project Ecosystem | Developed by: Govind Kumar, Dev Singh Mehar, Gaurav Mishra</p>
+    </footer>
+
+    <script>
+        function switchView(panelId) {
+            document.querySelectorAll('.panel-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById('panel-' + panelId).classList.remove('hidden');
+            event.target.classList.add('active');
+        }
+
+        document.getElementById('vendorForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const vendorData = {
+                name: document.getElementById('vName').value,
+                skills: document.getElementById('vSkills').value
+            };
+
+            const response = await fetch('/api/vendor/select', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(vendorData)
+            });
+            const data = await response.json();
+            
+            const statusDiv = document.getElementById('selectionStatus');
+            statusDiv.className = "alert alert-success";
+            statusDiv.innerText = `${data.message} Vetted Vendor ID: ${data.vendorId}`;
+        });
+
+        function sendChat() {
+            const txt = document.getElementById('chatInput').value;
+            if(!txt) return;
+            const p = document.createElement('p');
+            p.className = "msg client";
+            p.innerText = "Client: " + txt;
+            document.getElementById('chatBox').appendChild(p);
+            document.getElementById('chatInput').value = "";
+        }
+
+        async function processDirectPayout() {
+            const response = await fetch('/api/payment/release', { method: 'POST' });
+            const data = await response.json();
+            alert(`Transaction verified successfully! Status: ${data.status}. Transfer Reference: ${data.txRef}`);
+        }
+    </script>
+</body>
+</html>
+
